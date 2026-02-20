@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>خش وتسلى</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial, sans-serif;
+  height:100vh;
+  background-size:cover;
+  background-position:center;
+  overflow:hidden;
+  text-align:center;
+  color:white;
+}
+
+h1{
+  font-size:3em;
+  margin-top:20px;
+  color:gold;
+  text-shadow:2px 2px 20px black;
+}
+
+#instruction{
+  font-size:1.6em;
+}
+
+.option{
+  position:absolute;
+  border-radius:50%;
+  cursor:pointer;
+  transition:transform 0.15s ease, background 0.15s ease;
+}
+
+#hintText{
+  position:absolute;
+  font-size:2.2em;
+  color:yellow;
+  display:none;
+  text-shadow:0 0 20px black;
+}
+
+#hardStart{
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  font-size:3em;
+  color:red;
+  text-shadow:0 0 30px red;
+  display:none;
+}
+
+#celebration{
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  font-size:3em;
+  color:gold;
+  text-shadow:0 0 40px gold;
+  display:none;
+}
+
+#winText{
+  position:absolute;
+  font-size:2.4em;
+  font-weight:bold;
+  text-shadow:0 0 25px black;
+  display:none;
+}
+</style>
+</head>
+
+<body>
+
+<h1>هلا باللي خشّ يتسلى 😉</h1>
+<div id="instruction">دور على خياراتك</div>
+<div id="optionsContainer"></div>
+<div id="hintText">لمّحنالك 😉😉</div>
+<div id="hardStart">🔥 بلّشنا بالصعب 🔥</div>
+<div id="celebration">🔥 خلصتها يا بطل 🔥</div>
+<div id="winText"></div>
+
+<audio id="bgMusic" loop>
+  <source src="https://cdn.pixabay.com/audio/2022/03/24/audio_c8c8a73467.mp3" type="audio/mp3">
+</audio>
+
+<script>
+
+const totalPages = 10;
+let currentPage = 0;
+let hintTimeout;
+let hintDuration = 800;
+
+const messages = [
+  "بداية خير يكبير 💪",
+  "وحش 😎",
+  "بركن عليك 🦅",
+  "والله معلم 👏",
+  "أسد انت 🔥",
+  "ذيييبب 🐺",
+  "طولت بس كفو 😂",
+  "هانت يا يوحش ☠️",
+  "أبهرتني بحدسك بهنيك 👏🏼"
+];
+
+const colors = [
+  "#00ffcc",
+  "#ffcc00",
+  "#ff4d4d",
+  "#00ff66",
+  "#ff6600",
+  "#ccccff",
+  "#ff99cc",
+  "#ffffff",
+  "#00ffff"
+];
+
+function startMusic(){
+  const music = document.getElementById("bgMusic");
+  music.volume = 1;
+  music.play().catch(()=>{});
+}
+
+function showWin(){
+
+  let index = currentPage; 
+  if(index >= messages.length) index = messages.length - 1;
+
+  const win = document.getElementById("winText");
+  win.innerHTML = messages[index];
+  win.style.color = colors[index];
+
+  win.style.top = Math.random()*70 + "%";
+  win.style.left = Math.random()*70 + "%";
+
+  win.style.display = "block";
+
+  setTimeout(()=>{
+    win.style.display = "none";
+  },2000); // 👈 يقعد ثانيتين
+}
+
+function createOption(){
+
+  const container = document.getElementById("optionsContainer");
+  container.innerHTML = "";
+
+  let size;
+  let opacity;
+
+  if(currentPage <= 1){
+    size = 110;
+    opacity = 0.4;
+  } 
+  else if(currentPage <=3){
+    size = 85;
+    opacity = 0.25;
+  } 
+  else if(currentPage <=5){
+    size = 65;
+    opacity = 0.12;
+  } 
+  else{
+    size = 45;
+    opacity = 0.05;
+  }
+
+  const option = document.createElement("div");
+  option.className = "option";
+  option.style.width = size + "px";
+  option.style.height = size + "px";
+  option.style.background = "rgba(255,255,255,"+opacity+")";
+
+  option.style.top = Math.random()*80 + "%";
+  option.style.left = Math.random()*80 + "%";
+
+  option.onclick = ()=>{
+    clearTimeout(hintTimeout);
+    showWin();
+    currentPage++;
+    showPage();
+  };
+
+  container.appendChild(option);
+
+  if(currentPage >= 6){
+    hintTimeout = setTimeout(()=>{
+      const hint = document.getElementById("hintText");
+      hint.style.display = "block";
+      hint.style.top = option.style.top;
+      hint.style.left = option.style.left;
+
+      option.style.transform = "scale(3)";
+      option.style.background = "rgba(255,0,0,0.7)";
+
+      setTimeout(()=>{
+        option.style.transform = "scale(1)";
+        option.style.background = "rgba(255,255,255,"+opacity+")";
+        hint.style.display = "none";
+      },hintDuration);
+
+      hintDuration += 400;
+
+    },20000);
+  }
+}
+
+function showPage(){
+
+  if(currentPage === 6){
+    document.getElementById("optionsContainer").innerHTML = "";
+    document.getElementById("instruction").style.display = "none";
+    document.getElementById("hardStart").style.display = "block";
+
+    setTimeout(()=>{
+      document.getElementById("hardStart").style.display = "none";
+      document.getElementById("instruction").style.display = "block";
+      nextPage();
+    },1000);
+    return;
+  }
+
+  if(currentPage >= totalPages){
+    document.getElementById("optionsContainer").innerHTML = "";
+    document.getElementById("instruction").style.display = "none";
+    document.body.style.background = "black";
+    document.getElementById("celebration").style.display = "block";
+    return;
+  }
+
+  nextPage();
+}
+
+function nextPage(){
+  document.body.style.background =
+    "url('https://picsum.photos/1920/1080?blur=2&random=" + currentPage + "') no-repeat center/cover";
+  createOption();
+}
+
+document.body.addEventListener("click", startMusic, {once:true});
+
+showPage();
+
+</script>
+
+</body>
+</html>
